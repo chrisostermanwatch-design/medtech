@@ -91,8 +91,9 @@ def pointe_sure(ch):
     raise RuntimeError('maillage impossible')
 
 DEP=np.radians(12)                                  # amorce deja faite : fente puis 12 degres d'arc
-def essai(policy,etirement,graine,delay=4,nmeas=.05,eye=.15,nang=6.,fin=np.radians(345)):
+def essai(policy,etirement,graine,delay=4,nmeas=.05,eye=.15,nang=6.,fin=np.radians(345),butee=1.5,avance=None):
     """Un capsulorhexis complet. etirement : tension du tissu (0.1 = bord etire de 10 %).
+    butee : angle maximal (rad) entre la traction et la tangente. avance(angle) : correction anticipee.
     Memes capteurs, retard, bruit et reglages qu'au niveau 0 ; seul le tissu change."""
     rng=np.random.default_rng(graine); R0,DS,LZ=c.R0,c.DS,c.LZ; z=np.linspace(0,DEP,12)
     ch=np.concatenate([[[0,0],[.5*R0,0]],R0*np.c_[np.cos(z),np.sin(z)]]); p=ch[-1]; phi=DEP+np.pi/2
@@ -103,7 +104,7 @@ def essai(policy,etirement,graine,delay=4,nmeas=.05,eye=.15,nang=6.,fin=np.radia
         buf.append((p+off+nmeas*rng.normal(size=2),phi+.05*rng.normal(),fz)); pm,phm,fm=buf[max(0,i-delay)]
         al=np.arctan2(pm[1],pm[0]); er=np.hypot(*pm)-R0; eh=c.wrap(phm-al-np.pi/2); integ=np.clip(integ+er*DS,-1,1)
         o=np.array([[er/.25,eh/.3,integ/.5,(fm-.5)/.2,(er-last)/.1,1.]]); last=er
-        psi=al+np.pi/2+np.clip(policy(o)[0],-1.5,1.5); ou=.9*ou+np.sqrt(1-.81)*np.radians(nang)*rng.normal()
+        psi=al+np.pi/2+np.clip(policy(o)[0]+(avance(turn) if avance else 0),-butee,butee); ou=.9*ou+np.sqrt(1-.81)*np.radians(nang)*rng.normal()
         g=G_tissu(k,c.KINK); th=phi+c.KINK
         if g.max()>=1: j=g.argmax(); fz=0.          # le tissu se dechire tout seul
         else: q=(1-g)/np.maximum(1+np.cos(th-psi-ou),1e-3); j=q.argmin(); fz=q[j]
@@ -113,6 +114,14 @@ def essai(policy,etirement,graine,delay=4,nmeas=.05,eye=.15,nang=6.,fin=np.radia
         if turn>=fin: etat='fini'; break
     J=np.array(journal); e=J[:,1]-R0
     return dict(ok=etat=='fini' and np.abs(e).max()<.5,etat=etat,rms=np.sqrt((e**2).mean()),mx=np.abs(e).max(),J=J,ch=ch,seul=(J[:,2]==0).mean())
+
+def angle_necessaire(k,th=c.LZ/c.R0,h=1e-4):
+    """Angle de traction (rad, vers le centre) pour que la dechirure parte dans la direction th.
+    g'(th)=f sin(th-psi) et f=(1-g)/(1+cos(th-psi)) donnent tan((th-psi)/2)=g'/(1-g).
+    Renvoie nan si cette direction n'est pas le vrai minimum : aucun angle ne marche."""
+    g=lambda t:float(G_tissu(k,np.array([t]))[0]); d=2*np.arctan((g(th+h)-g(th-h))/2/h/(1-g(th))); psi=th-d
+    G=G_tissu(k,c.KINK); q=(1-G)/np.maximum(1+np.cos(c.KINK-psi),1e-3)
+    return psi if G.max()<1 and abs(c.KINK[q.argmin()]-th)<.08 else np.nan
 
 # ---------- reapprentissage sur un modele rapide cale sur la membrane ----------
 def table_K(n=60):
