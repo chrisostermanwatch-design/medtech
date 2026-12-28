@@ -86,7 +86,14 @@ et que ce maximum soit global.
 
 ## 9. Pourquoi il y a un mur vers 12 %
 
-Quand $\bar\varepsilon$ augmente, $g\to1$ : le numérateur $1-g$ fond et il faut tirer de plus en plus vers le centre. Dès que $\delta$ dépasse 90 degrés, $\cos\delta<0$ et la condition du second ordre finit par casser. La direction voulue existe toujours comme point critique, mais **elle n'est plus le maximum** : le système saute vers une autre direction.
+Quand $\bar\varepsilon$ augmente, $1-g$ diminue et il faut tirer de plus en plus vers le centre. Deux conditions peuvent alors casser :
+
+- **le maximum global** : un maximum rival, côté centre (vers 58 degrés ou plus), dépasse celui qu'on veut. C'est ce qui casse en premier, à partir de 12 % ;
+- **le maximum local** : $g''<f\cos\delta$ n'est plus vraie. Cela n'arrive qu'à partir de 13 %.
+
+Au delà du mur, la direction voulue reste un maximum local, mais plus le plus haut : la déchirure **saute** par dessus. En faisant varier $\psi$, le maximum passe de l'autre côté sans jamais s'arrêter sur la bonne direction.
+
+Remarque : la formule de $g$ est coupée à zéro quand $k_1\le0$, ce qui crée une marche vers 58 degrés. Sans cette coupure (en gardant le glissement seul), le mur reste à 12 %. Mais le rival se trouve à un grand angle, là où les formules de la section 5 sont les moins sûres.
 
 Calculé sur 60 positions le long du cercle idéal, avec l'angle de braquage nécessaire pour suivre le cercle :
 
