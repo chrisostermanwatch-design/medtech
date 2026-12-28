@@ -17,6 +17,8 @@ py niveau1.py            # niveau 1, figure et tableau, moins d'une minute
 py niveau1.py --tests    # refait les 360 essais, 10 à 20 minutes
 ```
 
+Les équations sont expliquées dans [capsulorhexis/MATHS.md](capsulorhexis/MATHS.md).
+
 ## Étapes du capsulorhexis
 
 - [x] Niveau 0 : déformation, déchirure, contrôle et IA, chacun dans son modèle
